@@ -118,7 +118,8 @@
     <!-- Brand & Flip Switcher -->
     <div class="text-center mb-4 relative z-10 px-2">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">MAJESTIC</h1>
-      <p id="login-address-sub" class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Main Road, Mangaldoi, Dist. Darrang, Assam</p>
+      <p id="login-address-sub" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 whitespace-pre-line">LNB ROAD BOR PUKHURI PAR
+MANGALDAI, PIN-784125</p>
       <div class="mt-3 inline-flex items-center gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700">
         <button id="btn-flip-manager" type="button" onclick="flipLoginTo('MANAGER')" class="px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow transition">
           Manager Login
@@ -210,7 +211,8 @@
                 <span id="role-pill" class="text-[10px] sm:text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">MANAGER</span>
                 <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Offline Ready</span>
               </div>
-              <p id="header-shop-address" class="text-[11px] sm:text-xs text-slate-300 truncate">Main Road, Mangaldoi, Dist. Darrang, Assam</p>
+              <p id="header-shop-address" class="text-[11px] sm:text-xs text-slate-300 whitespace-pre-line leading-snug">LNB ROAD BOR PUKHURI PAR
+MANGALDAI, PIN-784125</p>
             </div>
           </div>
           <button type="button" onclick="logoutUser()" class="md:hidden shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/30 transition cursor-pointer">Logout</button>
@@ -538,7 +540,7 @@
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Address Sub-Heading</label>
-                <input id="cfg-address" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500" />
+                <textarea id="cfg-address" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500"></textarea>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Upload Shop Logo (Prints on Bill)</label>
@@ -630,7 +632,8 @@
             <img id="inv-logo" src="" alt="Shop Logo" class="hidden h-12 w-12 sm:h-14 sm:w-14 rounded-lg object-contain border border-slate-200 p-1 shrink-0" />
             <div>
               <h2 id="inv-shop-name" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">MAJESTIC</h2>
-              <p id="inv-shop-address" class="text-xs text-slate-600">Main Road, Mangaldoi, Dist. Darrang, Assam</p>
+              <p id="inv-shop-address" class="text-xs text-slate-600 whitespace-pre-line leading-snug">LNB ROAD BOR PUKHURI PAR
+MANGALDAI, PIN-784125</p>
               <p id="inv-shop-gstin" class="text-xs font-semibold text-slate-700 mt-0.5">GSTIN: 18AABCM1234F1Z5</p>
             </div>
           </div>
@@ -705,6 +708,7 @@
     // STORAGE KEYS & DEFAULT DATA
     // =====================================================================
     const STORAGE_KEY = 'majestic_pos_gst_v2';
+    const DEFAULT_SHOP_ADDRESS = 'LNB ROAD BOR PUKHURI PAR\nMANGALDAI, PIN-784125';
 
     function generateDefaultQrDataUrl() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -731,7 +735,7 @@
     const DEFAULT_STATE = {
       settings: {
         shopName: 'MAJESTIC',
-        address: 'Main Road, Mangaldoi, Dist. Darrang, Assam',
+        address: DEFAULT_SHOP_ADDRESS,
         gstin: '18AABCM1234F1Z5',
         upiId: 'majestic@upi',
         upiQrDataUrl: generateDefaultQrDataUrl(),
@@ -761,10 +765,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
+        const mergedSettings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+        if (mergedSettings.address === 'Main Road, Mangaldoi, Dist. Darrang, Assam') {
+          mergedSettings.address = DEFAULT_SHOP_ADDRESS;
+        }
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+          settings: mergedSettings
         };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -957,7 +965,7 @@
     }
 
     function applyShopBranding() {
-      const addr = state.settings.address || 'Main Road, Mangaldoi, Dist. Darrang, Assam';
+      const addr = state.settings.address || DEFAULT_SHOP_ADDRESS;
       document.getElementById('login-address-sub').textContent = addr;
       document.getElementById('header-shop-address').textContent = addr;
       document.getElementById('pos-upi-id-label').textContent = 'UPI ID: ' + (state.settings.upiId || 'majestic@upi');
@@ -1519,7 +1527,7 @@
 
       document.getElementById('cfg-shop-name').value = state.settings.shopName || 'MAJESTIC';
       document.getElementById('cfg-gstin').value = state.settings.gstin || '';
-      document.getElementById('cfg-address').value = state.settings.address || '';
+      document.getElementById('cfg-address').value = state.settings.address || DEFAULT_SHOP_ADDRESS;
       document.getElementById('cfg-upi-id').value = state.settings.upiId || 'majestic@upi';
 
       const qrPreview = document.getElementById('owner-qr-preview');
@@ -1602,7 +1610,7 @@
     function saveShopSettings() {
       state.settings.shopName = document.getElementById('cfg-shop-name').value.trim() || 'MAJESTIC';
       state.settings.gstin = document.getElementById('cfg-gstin').value.trim();
-      state.settings.address = document.getElementById('cfg-address').value.trim();
+      state.settings.address = document.getElementById('cfg-address').value.trim() || DEFAULT_SHOP_ADDRESS;
       state.settings.upiId = document.getElementById('cfg-upi-id').value.trim() || 'majestic@upi';
       saveState();
       applyShopBranding();
@@ -1626,7 +1634,7 @@
       }
 
       document.getElementById('inv-shop-name').textContent = state.settings.shopName || 'MAJESTIC';
-      document.getElementById('inv-shop-address').textContent = state.settings.address || '';
+      document.getElementById('inv-shop-address').textContent = state.settings.address || DEFAULT_SHOP_ADDRESS;
       document.getElementById('inv-shop-gstin').textContent = state.settings.gstin ? 'GSTIN: ' + state.settings.gstin : '';
 
       document.getElementById('inv-number').textContent = invoice.billNo;
@@ -1680,15 +1688,24 @@
           doc.setFontSize(18);
           doc.text(state.settings.shopName || 'MAJESTIC', 14, 18);
           doc.setFontSize(10);
-          doc.text(state.settings.address || '', 14, 24);
-          if (state.settings.gstin) doc.text('GSTIN: ' + state.settings.gstin, 14, 30);
+          const addrLines = String(state.settings.address || DEFAULT_SHOP_ADDRESS).split('\n');
+          let headerY = 24;
+          addrLines.forEach(line => {
+            doc.text(line.trim(), 14, headerY);
+            headerY += 5;
+          });
+          if (state.settings.gstin) {
+            doc.text('GSTIN: ' + state.settings.gstin, 14, headerY + 1);
+            headerY += 6;
+          }
 
-          doc.text(`Bill No: ${inv.billNo}`, 14, 40);
-          doc.text(`Sale Date: ${inv.saleDate}`, 14, 46);
-          doc.text(`Customer: ${inv.customerName} (${inv.customerPhone})`, 14, 52);
-          doc.text(`Payment: ${inv.paymentMode === 'UPI_QR' ? 'UPI (QR)' : 'Cash'}`, 14, 58);
+          let metaY = headerY + 6;
+          doc.text(`Bill No: ${inv.billNo}`, 14, metaY);
+          doc.text(`Sale Date: ${inv.saleDate}`, 14, metaY + 6);
+          doc.text(`Customer: ${inv.customerName} (${inv.customerPhone})`, 14, metaY + 12);
+          doc.text(`Payment: ${inv.paymentMode === 'UPI_QR' ? 'UPI (QR)' : 'Cash'}`, 14, metaY + 18);
 
-          let y = 68;
+          let y = metaY + 28;
           doc.text('Item', 14, y);
           doc.text('Qty', 110, y);
           doc.text('Rate', 130, y);
@@ -1722,6 +1739,7 @@
 
       const lines = [
         `*${state.settings.shopName || 'MAJESTIC'}* - GST Tax Invoice`,
+        state.settings.address || DEFAULT_SHOP_ADDRESS,
         `Bill No: ${inv.billNo} | Date: ${inv.saleDate}`,
         `Customer: ${inv.customerName}`,
         `Payment: ${inv.paymentMode === 'UPI_QR' ? 'UPI (QR)' : 'Cash'}`,
