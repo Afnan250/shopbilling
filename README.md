@@ -1,2 +1,2 @@
-# shopbilling
-I just created it for my own shop as a new try 
+# MAJESTIC Shop Billing System
+Live App Link: https://Afnan250.github.io/majestic-shop-billing/
